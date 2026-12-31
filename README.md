@@ -22,7 +22,8 @@ git -C tankerkoenig-data sparse-checkout set prices/2026 stations/2026
 ./aktualisieren.sh --offline  # nur neu bauen
 ```
 
-Danach `spritpreise.html` im Browser öffnen. Die Orte stehen mit Koordinaten und Umkreis
+Danach `spritpreise.html` im Browser öffnen. Dieselbe Seite liegt als `docs/index.html` im
+Repository und erscheint nach Commit und Push unter <https://mhny-foto.github.io/Tanken/>. Die Orte stehen mit Koordinaten und Umkreis
 in `orte.json`.
 
 ## Dateien

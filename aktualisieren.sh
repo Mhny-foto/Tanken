@@ -25,3 +25,7 @@ fi
 
 .venv/bin/python build_db.py
 .venv/bin/python build_charts.py
+
+# Kopie für GitHub Pages; online geht sie erst mit Commit und Push.
+mkdir -p docs
+cp spritpreise.html docs/index.html
