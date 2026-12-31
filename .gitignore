@@ -1,0 +1,13 @@
+# Rohdaten (eigenes Git-Repository von Tankerkönig, rund 10 GB)
+tankerkoenig-data/
+
+# Wird von aktualisieren.sh erzeugt
+spritpreise.duckdb
+spritpreise.duckdb.wal
+spritpreise.tmp
+spritpreise.tmp.wal
+spritpreise.html
+
+.venv/
+__pycache__/
+.DS_Store
