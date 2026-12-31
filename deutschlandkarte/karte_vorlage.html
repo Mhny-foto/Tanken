@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spritpreise in Deutschland: Zeitraffer</title>
+<style>
+:root{color-scheme:light;--plane:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--s1:#257de0;--ring:rgba(11,11,11,.1);--mid:#efefef;--c1:#257de0;--c2:#0f4a96;--w1:#ec4647;--w2:#97191f;--border:rgba(25,25,25,.45)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--plane:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--s1:#338ced;--ring:rgba(255,255,255,.1);--mid:#383838;--c1:#338ced;--c2:#9dc8f7;--w1:#eb6263;--w2:#ffc2bd;--border:rgba(0,0,0,.6)}}
+*{box-sizing:border-box}a{color:inherit}body{margin:0;background:var(--plane);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1080px;margin:auto;padding:28px 16px 48px}h1{font-size:26px;line-height:1.25;margin:0 0 4px}h2{font-size:17px;line-height:1.3;margin:0}
+p{margin:4px 0 0;color:var(--ink2);max-width:75ch}.small{font-size:13px}
+fieldset{border:0;padding:0;margin:16px 0;display:flex;gap:8px;flex-wrap:wrap}legend,.vh{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+fieldset label,button{font:inherit;color:inherit;border:1px solid var(--axis);border-radius:8px;padding:7px 16px;cursor:pointer;background:var(--surface)}
+fieldset input{position:absolute;opacity:0}fieldset label:has(:checked),#play{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+:focus-visible,fieldset label:has(:focus-visible){outline:2px solid var(--s1);outline-offset:2px}
+section{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:18px 20px;margin-bottom:16px;min-width:0}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:780px){.cols{grid-template-columns:minmax(0,1fr);gap:0}}
+.bar{display:flex;gap:12px;align-items:center;margin-top:10px}#play{min-width:104px}#wk{flex:1;min-width:0;accent-color:var(--s1);height:28px}
+.date{font-size:20px;font-weight:600}.mapbox{position:relative}canvas{display:block;width:100%;cursor:pointer;touch-action:manipulation}
+.scale{margin:10px 0 0;font-size:12px;color:var(--ink2)}.scale i{display:block;height:10px;border-radius:5px}.scale div{display:flex;justify-content:space-between;margin-top:3px}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--axis);border-radius:8px;padding:7px 10px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.14);white-space:nowrap;z-index:2}.tip div{color:var(--ink2)}.tip b{color:var(--ink)}
+.big{font-size:26px;font-weight:600;line-height:1.3}
+svg{display:block;width:100%;margin-top:6px}svg text{fill:var(--ink2);font-size:12px;font-variant-numeric:tabular-nums}
+.chg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 32px;margin-top:10px}.chg h3{font-size:14px;margin:6px 0 2px}
+.chg button{display:flex;width:100%;justify-content:space-between;gap:12px;border:0;border-bottom:1px solid var(--grid);border-radius:0;padding:6px 0;text-align:left;font-size:14px}.chg span{color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+details{font-size:13px}summary{cursor:pointer;color:var(--ink2)}.scroll{overflow:auto;margin-top:8px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 10px 5px 0;border-bottom:1px solid var(--grid)}.n{text-align:right;font-variant-numeric:tabular-nums}
+</style></head><body><main>
+<h1 id="h1"></h1><p>Blau heißt günstiger, Rot teurer als der Bundesschnitt derselben Woche. So siehst du, welche Regionen sich verschieben, unabhängig vom allgemeinen Preisniveau.</p>
+<fieldset><legend>Kraftstoff</legend><label><input type="radio" name="f" value="e10" checked>E10</label><label><input type="radio" name="f" value="e5">Super E5</label><label><input type="radio" name="f" value="diesel">Diesel</label></fieldset>
+<div class="cols"><section>
+<div class="date" id="date"></div><div class="mapbox"><canvas id="map" role="img"></canvas><div class="tip" id="tip" hidden></div></div>
+<div class="scale"><i id="ramp"></i><div><span>10 ct günstiger</span><span>Bundesschnitt</span><span>10 ct teurer</span></div></div>
+<div class="bar"><button id="play" type="button">Abspielen</button><label class="vh" for="wk">Woche</label><input type="range" id="wk" min="0" step="1"></div>
+</section><div>
+<section><h2 id="rname"></h2><div class="big" id="rval"></div><p class="small" id="rsub"></p><div id="rline"></div><p class="small">Abweichung vom Bundesschnitt in Cent je Liter. Tippe auf die Karte, um eine andere Region zu wählen.</p></section>
+<section><h2>Bundesschnitt</h2><div class="big" id="nval"></div><div id="nline"></div><p class="small">Euro je Liter, Wochenmittel von 6 bis 22 Uhr.</p></section>
+</div></div>
+<section><h2>Wo hat sich am meisten verschoben?</h2><p id="chgsub"></p><div class="chg" id="chg"></div></section>
+<section><details><summary>Bundesländer in dieser Woche als Tabelle</summary><div class="scroll" id="tab"></div></details></section>
+<p class="small">Jedes Sechseck ist rund 25 km breit und zeigt den Median der Tankstellen im Umkreis von 40 km, nahe Tankstellen zählen mehr. Einzelne Tankstellen können deutlich abweichen. Autobahn-Raststätten und offensichtliche Tippfehler sind ausgelassen. Schraffierte Felder haben zu wenige Tankstellen. Farben jenseits von 10 ct werden nicht kräftiger.</p>
+<p class="small">Daten: <a href="https://www.tankerkoenig.de">Tankerkönig</a>, Lizenz <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">CC BY-NC-SA 4.0</a>, bearbeitet und zu Wochen- und Regionalwerten zusammengefasst. Diese Auswertung steht unter derselben Lizenz und darf nicht kommerziell genutzt werden. Umrisse: © <a href="https://www.bkg.bund.de">BKG</a> 2026, <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a>, vereinfacht (<a href="https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf">Datenquellen</a>).</p>
+</main><script>
+const D=/*DATA*/null;
+const $=i=>document.getElementById(i),N=D.weeks.length,LIM=100,STEP=480,FADE=260;
+const nf=(v,k)=>v.toLocaleString('de-DE',{minimumFractionDigits:k,maximumFractionDigits:k});
+const ct=v=>v==null?'keine Angabe':(v>0?'+':v<0?'−':'')+nf(Math.abs(v)/10,1)+' ct';
+const word=v=>v==null?'':Math.abs(v)<5?'etwa im Bundesschnitt':v<0?'günstiger als der Bundesschnitt':'teurer als der Bundesschnitt';
+const dd=(s,o)=>new Date(s+'T12:00').toLocaleDateString('de-DE',o);
+const end=s=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+6);return d.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'})};
+const span=w=>dd(D.weeks[w],{day:'numeric',month:'long'})+' bis '+end(D.weeks[w]);
+function h(p,n,t,c){const e=document.createElement(n);if(t!=null)e.textContent=t;if(c)e.className=c;p.append(e);return e}
+const NS='http://www.w3.org/2000/svg';function el(p,n,a={},t){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.append(e);return e}
+let week=N-1,sel=0,F,timer=null,raf=0,LUT=[],colors={};
+// Farbskala: zwei Töne mit neutraler Mitte, linear gemischt in OKLab.
+const lab=x=>{const c=[1,3,5].map(i=>{const v=parseInt(x.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});const l=Math.cbrt(.4122*c[0]+.5363*c[1]+.0515*c[2]),m=Math.cbrt(.2119*c[0]+.6807*c[1]+.1074*c[2]),s=Math.cbrt(.0883*c[0]+.2817*c[1]+.63*c[2]);return[.2105*l+.7936*m-.0041*s,1.978*l-2.4286*m+.4506*s,.0259*l+.7828*m-.8087*s]};
+const rgb=o=>{const l=(o[0]+.3963*o[1]+.2158*o[2])**3,m=(o[0]-.1056*o[1]-.0639*o[2])**3,s=(o[0]-.0895*o[1]-1.2915*o[2])**3;return'rgb('+[4.0767*l-3.3077*m+.231*s,-1.2685*l+2.6098*m-.3413*s,-.0042*l-.7034*m+1.7076*s].map(v=>Math.round(255*Math.max(0,Math.min(1,v<=.0031308?12.92*v:1.055*Math.max(v,0)**(1/2.4)-.055))))+')'};
+function theme(){const s=getComputedStyle(document.documentElement),g=k=>s.getPropertyValue(k).trim();for(const k of['mid','c1','c2','w1','w2','border','ink','surface','axis'])colors[k]=g('--'+k);const L=Object.fromEntries(['mid','c1','c2','w1','w2'].map(k=>[k,lab(colors[k])])),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+ LUT=[];for(let i=-LIM;i<=LIM;i++){const t=Math.abs(i)/LIM,a=L[i<0?'c1':'w1'],b=L[i<0?'c2':'w2'];LUT.push(rgb(t<.6?mix(L.mid,a,t/.6):mix(a,b,(t-.6)/.4)))}
+ $('ramp').style.background='linear-gradient(90deg,'+LUT.filter((_,i)=>i%10==0).join(',')+')'}
+const col=v=>LUT[Math.round(Math.max(-LIM,Math.min(LIM,v)))+LIM];
+// Karte
+let bx=[1e9,1e9,-1e9,-1e9];for(const[,rs]of D.states)for(const r of rs)for(let i=0;i<r.length;i+=2){bx[0]=Math.min(bx[0],r[i]);bx[2]=Math.max(bx[2],r[i]);bx[1]=Math.min(bx[1],r[i+1]);bx[3]=Math.max(bx[3],r[i+1])}
+const P=6,WW=bx[2]-bx[0]+2*P,HH=bx[3]-bx[1]+2*P,land=new Path2D();for(const[,rs]of D.states)for(const r of rs){land.moveTo(r[0],r[1]);for(let i=2;i<r.length;i+=2)land.lineTo(r[i],r[i+1]);land.closePath()}
+const cells=D.hex.map(([x,y])=>{const p=new Path2D(),R=D.hexw/Math.sqrt(3)+.25;for(let a=0;a<6;a++)p.lineTo(x+R*Math.sin(a*Math.PI/3),y+R*Math.cos(a*Math.PI/3));p.closePath();return p});
+const cv=$('map'),cx=cv.getContext('2d');let sc=1;
+function size(){const w=cv.clientWidth,r=Math.min(3,devicePixelRatio||1);cv.width=w*r;cv.height=w*HH/WW*r;cv.style.height=w*HH/WW+'px';sc=w*r/WW}
+function draw(a,b,t){cx.setTransform(sc,0,0,sc,(P-bx[0])*sc,(P-bx[1])*sc);cx.clearRect(bx[0]-P,bx[1]-P,WW,HH);cx.save();cx.clip(land,'evenodd');
+ cx.strokeStyle=colors.axis;cx.lineWidth=1;cx.beginPath();for(let x=bx[0]-HH;x<bx[2];x+=7){cx.moveTo(x,bx[3]);cx.lineTo(x+HH,bx[3]-HH)}cx.stroke();
+ F.dev.forEach((d,i)=>{const p=d[a],q=d[b];if(q==null&&p==null)return;const v=q==null?p:p==null?q:p+(q-p)*t;cx.fillStyle=col(v);cx.fill(cells[i])});cx.restore();
+ cx.strokeStyle=colors.border;cx.lineWidth=1;cx.lineJoin='round';cx.stroke(land);
+ cx.strokeStyle=colors.surface;cx.lineWidth=5;cx.stroke(cells[sel]);cx.strokeStyle=colors.ink;cx.lineWidth=2.2;cx.stroke(cells[sel])}
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function go(w,fade){const a=week;week=w;cancelAnimationFrame(raf);if(fade&&!calm.matches){const t0=performance.now(),f=n=>{const t=Math.max(0,Math.min(1,(n-t0)/FADE));draw(a,w,t);if(t<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}else draw(w,w,1);info()}
+// Kleine Linien mit Wochenmarke
+function line(id,v,o){const b=$(id),W=Math.max(260,b.clientWidth),H=150,L=50,R=8,T=8,B=22;b.replaceChildren();const s=el(b,'svg',{viewBox:`0 0 ${W} ${H}`,height:H,role:'img','aria-label':o.label}),ok=v.filter(x=>x!=null);let lo=Math.min(...ok,...(o.zero?[0]:[])),hi=Math.max(...ok,...(o.zero?[0]:[])),st=o.steps.find(z=>(hi-lo)/z<=4.2)||o.steps.at(-1);lo=Math.floor(lo/st+1e-9)*st;hi=Math.ceil(hi/st-1e-9)*st;if(hi<=lo)hi=lo+st;
+ const X=i=>L+i/(N-1)*(W-L-R),Y=z=>T+(hi-z)/(hi-lo)*(H-T-B);for(let k=0;k<=Math.round((hi-lo)/st);k++){const z=lo+k*st;el(s,'line',{x1:L,x2:W-R,y1:Y(z),y2:Y(z),stroke:o.zero&&Math.abs(z)<1e-9?'var(--ink2)':'var(--grid)'});el(s,'text',{x:L-6,y:Y(z)+4,'text-anchor':'end'},o.fmt(z))}
+ let lm=-1;D.weeks.forEach((w,i)=>{const m=+w.slice(5,7);if(m!==lm&&(m-1)%3==0)el(s,'text',{x:X(i),y:H-5},dd(w,{month:'short'}));lm=m});
+ let d='',pen=0;v.forEach((z,i)=>{if(z==null){pen=0;return}d+=(pen?'L':'M')+X(i).toFixed(1)+','+Y(z).toFixed(1);pen=1});el(s,'path',{d,fill:'none',stroke:'var(--s1)','stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'});
+ const m=el(s,'line',{y1:T,y2:H-B,stroke:'var(--ink2)'}),c=el(s,'circle',{r:4,fill:'var(--s1)',stroke:'var(--surface)','stroke-width':2});
+ s.style.cursor='pointer';s.onclick=e=>{stop();const r=s.getBoundingClientRect();go(Math.max(0,Math.min(N-1,Math.round(((e.clientX-r.left)/r.width*W-L)/(W-L-R)*(N-1)))))};
+ return()=>{const x=X(week);m.setAttribute('x1',x);m.setAttribute('x2',x);const z=v[week];c.setAttribute('visibility',z==null?'hidden':'visible');if(z!=null){c.setAttribute('cx',x);c.setAttribute('cy',Y(z))}}}
+let mr=()=>{},mn=()=>{};
+const nm=i=>'Raum '+D.hex[i][2];
+function info(){const v=F.dev[sel][week];$('date').textContent=span(week);$('wk').value=week;$('wk').setAttribute('aria-valuetext',span(week));$('rval').textContent=ct(v);$('rsub').textContent=v==null?'':word(v)+', rund '+nf(F.nat[week]+v/1000,2)+' € je Liter';$('nval').textContent=nf(F.nat[week],3)+' €';mr();mn();
+ cv.setAttribute('aria-label',`Deutschlandkarte, ${span(week)}. Werte je Bundesland stehen in der Tabelle unten.`);if($('tab').closest('details').open)table()}
+function table(){const b=$('tab');b.replaceChildren();const t=h(b,'table'),r=h(h(t,'thead'),'tr');h(r,'th','Bundesland');h(r,'th','Zum Bundesschnitt','n');h(r,'th','Preis','n');const tb=h(t,'tbody');Object.entries(F.land).sort((a,b)=>a[1][week]-b[1][week]).forEach(([k,v])=>{const q=h(tb,'tr');h(q,'td',k);h(q,'td',ct(v[week]),'n');h(q,'td',v[week]==null?'':nf(F.nat[week]+v[week]/1000,3)+' €','n')})}
+function pick(i){sel=i;$('rname').textContent=nm(i)+', '+D.hex[i][3];mr=line('rline',F.dev[i],{label:'Abweichung im Jahresverlauf',zero:1,steps:[10,20,50,100],fmt:z=>(z>0?'+':z<0?'−':'')+nf(Math.abs(z)/10,0)+' ct'});draw(week,week,1);info()}
+function changes(){const K=Math.min(13,N>>1),mean=a=>{const b=a.filter(x=>x!=null);return b.length>=a.length*.8?b.reduce((p,q)=>p+q,0)/b.length:null},all=F.dev.map((d,i)=>{const a=mean(d.slice(0,K)),b=mean(d.slice(-K));return{i,a,b,c:a==null||b==null?null:b-a}}).filter(x=>x.c!=null).sort((x,y)=>x.c-y.c);
+ const top=l=>{const o=[];for(const x of l){if(o.every(y=>D.hex[x.i][2]!==D.hex[y.i][2]&&Math.hypot(D.hex[x.i][0]-D.hex[y.i][0],D.hex[x.i][1]-D.hex[y.i][1])>80))o.push(x);if(o.length==5)break}return o};
+ $('chgsub').textContent=`Mittlere Abweichung vom Bundesschnitt: die ersten ${K} Wochen verglichen mit den letzten ${K}. Antippen zeigt die Region auf der Karte.`;const b=$('chg');b.replaceChildren();const res=[];[['Günstiger geworden',top(all.filter(x=>x.c<0))],['Teurer geworden',top(all.filter(x=>x.c>0).reverse())]].forEach(([t,l])=>{const d=h(b,'div');h(d,'h3',t);l.forEach(x=>{const q=h(d,'button');q.type='button';h(q,'b',nm(x.i)+', '+D.hex[x.i][3]).style.fontWeight=500;h(q,'span',ct(Math.round(x.a))+' → '+ct(Math.round(x.b)));q.onclick=()=>{pick(x.i);cv.scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'})};res.push(x)})});return res}
+function fuel(first){F=D.fuels[document.querySelector('[name=f]:checked').value];const r=changes();if(first&&r.length)sel=r[0].i;mn=line('nline',F.nat,{label:'Bundesschnitt im Jahresverlauf',steps:[.05,.1,.2,.5],fmt:z=>nf(z,2)+' €'});pick(sel)}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Abspielen'}
+$('play').onclick=()=>{if(timer)return stop();if(week>=N-1)go(0);$('play').textContent='Pause';timer=setInterval(()=>{if(week>=N-1)return stop();go(week+1,true)},STEP)};
+$('wk').max=N-1;$('wk').oninput=e=>{stop();go(+e.target.value)};
+function hit(e){const r=cv.getBoundingClientRect(),k=WW/r.width,x=(e.clientX-r.left)*k+bx[0]-P,y=(e.clientY-r.top)*k+bx[1]-P;let b=-1,m=D.hexw*.62;D.hex.forEach((q,i)=>{const d=Math.hypot(q[0]-x,q[1]-y);if(d<m){m=d;b=i}});return b}
+cv.onclick=e=>{const i=hit(e);if(i>=0)pick(i)};
+cv.onpointermove=e=>{const t=$('tip'),i=e.pointerType==='touch'?-1:hit(e);if(i<0){t.hidden=true;return}const v=F.dev[i][week];t.replaceChildren();h(t,'b',ct(v));h(t,'div',nm(i));t.hidden=false;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;t.style.left=(x+t.offsetWidth+16>r.width?x-t.offsetWidth-10:x+14)+'px';t.style.top=Math.max(0,y-20)+'px'};cv.onpointerleave=()=>$('tip').hidden=true;
+$('tab').closest('details').ontoggle=table;
+document.querySelectorAll('[name=f]').forEach(r=>r.onchange=()=>fuel());
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{theme();draw(week,week,1)});
+$('h1').textContent='Spritpreise in Deutschland '+D.year+': Wo ist es günstig, wo teuer?';
+let W0=0;const fit=()=>{const w=document.documentElement.clientWidth;if(w!==W0){const first=!W0;W0=w;size();fuel(first)}};theme();fit();addEventListener('resize',()=>requestAnimationFrame(fit));
+</script></body></html>

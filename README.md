@@ -26,6 +26,15 @@ Danach `spritpreise.html` im Browser öffnen. Dieselbe Seite liegt als `docs/ind
 Repository und erscheint nach Commit und Push unter <https://mhny-foto.github.io/Tanken/>. Die Orte stehen mit Koordinaten und Umkreis
 in `orte.json`.
 
+## Deutschlandkarte
+
+`deutschlandkarte/` zeigt regionale Preisunterschiede als Zeitraffer, online unter
+<https://mhny-foto.github.io/Tanken/deutschlandkarte/>. Neu berechnen (rund eine Minute):
+
+```bash
+.venv/bin/python deutschlandkarte/build_karte.py 2026
+```
+
 ## Dateien
 
 | Datei | Aufgabe |
@@ -40,3 +49,8 @@ in `orte.json`.
 Daten: [Tankerkönig](https://www.tankerkoenig.de), Lizenz
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de). Die Rohdaten
 sind nicht Teil dieses Repositorys.
+
+Umrisse der Bundesländer (`deutschlandkarte/bundeslaender.geojson`): VG2500,
+© [BKG](https://www.bkg.bund.de) 2026,
+[dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0),
+[Datenquellen](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf).

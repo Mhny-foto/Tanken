@@ -8,6 +8,11 @@ spritpreise.tmp
 spritpreise.tmp.wal
 spritpreise.html
 
+# Wird von build_karte.py erzeugt
+deutschlandkarte/karte_daten.json
+deutschlandkarte/deutschlandkarte.html
+deutschlandkarte/.st.tmp
+
 .venv/
 __pycache__/
 .DS_Store
